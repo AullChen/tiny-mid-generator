@@ -189,6 +189,12 @@ Token Scanner::handleSpecialSymbol()
             token.lexeme += currentChar;
             getNextChar();
         }
+        else if (currentChar == '+')
+        {
+            token.type = TokenType::INC;
+            token.lexeme += currentChar;
+            getNextChar();
+        }
         else
         {
             token.type = TokenType::PLUS;
@@ -199,6 +205,12 @@ Token Scanner::handleSpecialSymbol()
         if (currentChar == '=')
         {
             token.type = TokenType::MINUSASSIGN;
+            token.lexeme += currentChar;
+            getNextChar();
+        }
+        else if (currentChar == '-')
+        {
+            token.type = TokenType::DEC;
             token.lexeme += currentChar;
             getNextChar();
         }
@@ -357,6 +369,10 @@ std::string Scanner::getTokenTypeName(TokenType type)
         return "PLUSASSIGN";
     case TokenType::MINUSASSIGN:
         return "MINUSASSIGN";
+    case TokenType::INC:
+        return "INC";
+    case TokenType::DEC:
+        return "DEC";
     case TokenType::LPAREN:
         return "LPAREN";
     case TokenType::RPAREN:

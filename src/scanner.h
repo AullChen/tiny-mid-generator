@@ -1,6 +1,9 @@
 #ifndef SCANNER_H
 #define SCANNER_H
 
+#define UNICODE
+#define _UNICODE
+
 #ifdef ERROR
 #undef ERROR
 #endif
@@ -56,7 +59,9 @@ enum class TokenType
     MOD,
     POWER,
     PLUSASSIGN,
-    MINUSASSIGN
+    MINUSASSIGN,
+    INC,
+    DEC
 };
 
 // 词法单元结构

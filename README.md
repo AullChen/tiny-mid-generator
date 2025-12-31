@@ -1,8 +1,8 @@
-# TINY扩充语言编译器
+# TINY扩充语言中间代码生成器
 
 ## 项目简介
 
-本项目是TINY语言的扩充版本编译器，实现了词法分析、语法分析和中间代码生成功能。扩充的语法包括while循环、Pascal风格for循环、扩充的算术运算符、比较运算符和复合赋值运算符等。
+本项目是TINY语言的扩充版中间代码生成器，实现了中间代码生成功能。扩充的语法包括while循环、Pascal风格for循环、扩充的算术运算符、比较运算符和复合赋值运算符等。
 
 ## 扩充的语法特性
 
@@ -74,12 +74,6 @@ repeat-stmt --> repeat stmt-sequence until exp
 
 ## 构建和运行
 
-### 环境要求
-
-- **编译器**：MinGW GCC 或 MSVC
-- **构建工具**：CMake 3.10+
-- **操作系统**：Windows
-
 ### 构建项目
 
 ```bash
@@ -87,34 +81,38 @@ repeat-stmt --> repeat stmt-sequence until exp
 mkdir build
 cd build
 
-# 配置CMake (MinGW)
-cmake .. -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Debug
+# 配置CMake
+cmake .. -G "MinGW Makefiles"
 
-# 或使用MSVC
-cmake .. -G "Visual Studio 16 2019" -DCMAKE_BUILD_TYPE=Debug
-
-# 编译
-make  # MinGW
-# 或
-cmake --build . --config Debug  # MSVC
+# 编译项目
+mingw32-make
 ```
 
-### 运行程序
+### 运行GUI应用程序
 
 ```bash
-# GUI模式（默认）
+# 运行编译器GUI
 ./bin/tiny_gen.exe
-
-# 命令行模式
-./bin/tiny_gen.exe test/test1.tiny
 ```
+
+### GUI使用说明
+
+1. 启动应用程序后，会显示一个窗口包含以下组件：
+   - **源文件区域**：可编辑的源代码输入框
+   - **中间代码区域**：显示生成的四元组中间代码
+   - **打开文件按钮**：选择要编辑的.tiny文件
+   - **保存文件按钮**：保存当前编辑的源代码
+   - **编译按钮**：生成中间代码
+
+2. 使用步骤：
+   - 在源代码区域直接输入或编辑TINY程序
+   - 或者点击"打开文件"加载现有文件
+   - 编辑完成后可点击"保存文件"保存
+   - 点击"编译生成中间代码"查看四元组输出
 
 ## 测试
 
-项目包含两个测试文件：
-
-- `test/test1.tiny`：测试基础语法和所有扩充特性
-- `test/test_new_features.tiny`：专门测试扩充语法特性
+项目包含数个测试文件，测试内容如文件名。数字后缀测试文件为课堂示例测试。
 
 运行测试：
 ```bash
@@ -171,6 +169,22 @@ repeat
 until count = 3;
 ```
 
+## 中间代码格式
+
+中间代码采用四元组形式表示，格式为：
+
+```
+(操作码, 参数1, 参数2, 结果)
+```
+
+例如：
+
+```
+(ADD, a, b, t0)     # t0 = a + b
+(ASSIGN, t0, , c)   # c = t0
+(JZ, cond, , L1)    # if cond == 0 goto L1
+```
+
 ## 开发说明
 
 - **词法分析**：`scanner.cpp` 识别关键字、标识符、运算符等
@@ -178,62 +192,21 @@ until count = 3;
 - **代码生成**：`codegen.cpp` 生成四元组中间代码
 - **GUI界面**：`main.cpp` 使用WinAPI实现Windows界面
 
-## 许可证
-
-本项目仅用于教学和学习目的。
-
-## 构建和运行
-
-### 构建项目
-
-```bash
-# 创建构建目录
-mkdir build
-cd build
-
-# 配置CMake
-cmake .. -G "MinGW Makefiles"
-
-# 编译项目
-mingw32-make
-```
-
-### 运行GUI应用程序
-
-```bash
-# 运行编译器GUI
-./bin/tiny_gen.exe
-```
-
-### GUI使用说明
-
-1. 启动应用程序后，会显示一个窗口包含以下组件：
-   - **源文件区域**：可编辑的源代码输入框
-   - **中间代码区域**：显示生成的四元组中间代码
-   - **打开文件按钮**：选择要编辑的.tiny文件
-   - **保存文件按钮**：保存当前编辑的源代码
-   - **编译按钮**：生成中间代码
-
-2. 使用步骤：
-   - 在源代码区域直接输入或编辑TINY程序
-   - 或者点击"打开文件"加载现有文件
-   - 编辑完成后可点击"保存文件"保存
-   - 点击"编译生成中间代码"查看四元组输出
-
 ## 项目结构
 
 ```
-├── src/                  # 源代码目录
-│   ├── scanner.h/cpp     # 词法分析器
-│   ├── parser.h/cpp      # 语法分析器
-│   ├── codegen.h/cpp     # 中间代码生成器
-│   └── main.cpp          # WinAPI GUI主程序
-├── test/                 # 测试目录
-│   ├── test1.tiny        # 测试文件1
-│   ├── test2.tiny        # 测试文件2
-│   └── test_new_features.tiny # 新功能测试文件
-├── CMakeLists.txt        # CMake配置文件
-├── README.md             # 项目说明文档
-└── test_compiler.bat     # 测试脚本
-```</content>
-<parameter name="filePath">f:\QtProject\TinyMidGenerator\README.md
+tiny-mid-generator
+   ├── src/                  # 源代码目录
+   │   ├── scanner.h/cpp     # 词法分析器
+   │   ├── parser.h/cpp      # 语法分析器
+   │   ├── codegen.h/cpp     # 中间代码生成器
+   │   └── main.cpp          # WinAPI GUI主程序
+   ├── test/                 # 测试目录
+   ├── CMakeLists.txt        # CMake配置文件
+   ├── 实验5..               # 实验要求
+   └── README.md             # 项目说明文档
+```
+
+## 许可证
+
+本项目仅用于学习目的。

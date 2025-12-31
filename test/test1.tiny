@@ -1,0 +1,77 @@
+{ 测试文件1：测试基本语法和扩充语法 }
+
+{ 变量声明和基本运算 }
+x := 10;
+y := 5;
+z := 0;
+
+{ 测试if语句 }
+if x > y then
+    write x
+else
+    write y
+end;
+
+{ 测试while循环 }
+while z < 5 do
+    z := z + 1;
+    write z
+enddo;
+
+{ 测试for循环递增 }
+for i := 1 to 5 do
+    write i
+enddo;
+
+{ 测试for循环递减 }
+for j := 5 downto 1 do
+    write j
+enddo;
+
+{ 测试repeat循环 }
+k := 0;
+repeat
+    k := k + 1;
+    write k
+until k = 3;
+
+{ 测试扩充的运算符 }
+a := 10;
+b := 3;
+
+{ 测试求余运算 }
+c := a % b;
+write c;
+
+{ 测试乘方运算 }
+d := a ^ 2;
+write d;
+
+{ 测试加法赋值运算 }
+a += 5;
+write a;
+
+{ 测试减法赋值运算 }
+a -= 3;
+write a;
+
+{ 测试扩充的比较运算符 }
+if a > b then
+    write a
+end;
+
+if a >= b then
+    write a
+end;
+
+if a <= b then
+    write b
+else
+    write a
+end;
+
+if a <> b then
+    write 1
+else
+    write 0
+end

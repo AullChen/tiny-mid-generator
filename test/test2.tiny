@@ -1,0 +1,76 @@
+{ 测试文件2：测试嵌套控制结构和复杂表达式 }
+
+{ 初始化变量 }
+x := 10;
+y := 5;
+z := 0;
+
+{ 测试嵌套if语句 }
+if x > y then
+    if x > 8 then
+        write x
+    else
+        write y
+    end
+else
+    write y
+end;
+
+{ 测试嵌套循环 }
+for i := 1 to 3 do
+    for j := 1 to 2 do
+        write i * 10 + j
+    enddo
+enddo;
+
+{ 测试while循环中的if语句 }
+count := 0;
+while count < 5 do
+    count := count + 1;
+    if count % 2 = 0 then
+        write count
+    end
+enddo;
+
+{ 测试复杂表达式 }
+a := 2;
+b := 3;
+c := 4;
+
+{ 测试多重运算符 }
+result := a + b * c;
+write result;
+
+result := (a + b) * c;
+write result;
+
+{ 测试乘方和求余组合 }
+result := (a ^ 2) % 5;
+write result;
+
+{ 测试复杂条件 }
+if (a < b) and (b < c) then
+    write 1
+else
+    write 0
+end;
+
+{ 测试嵌套repeat和while }
+i := 1;
+repeat
+    j := 1;
+    while j <= i do
+        write i * 10 + j;
+        j := j + 1
+    enddo;
+    i := i + 1
+until i > 3;
+
+{ 测试复杂赋值 }
+x := 5;
+x += x * 2;
+write x;
+
+y := 10;
+y -= y / 2;
+write y

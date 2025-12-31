@@ -26,7 +26,9 @@ enum class StmtKind
     WHILE_K,
     FOR_K,
     PLUSASSIGN_K,
-    MINUSASSIGN_K
+    MINUSASSIGN_K,
+    INC_K,
+    DEC_K
 };
 
 // 表达式类型枚举

@@ -14,7 +14,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 file(GLOB SOURCES "src/*.cpp")
 
 # 添加可执行文件
-add_executable(tiny_gen WIN32 ${SOURCES})
+add_executable(tiny_gen ${SOURCES})
 
 # 添加头文件目录
 target_include_directories(tiny_gen PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)

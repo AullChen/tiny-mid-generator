@@ -1,22 +1,54 @@
-{ 测试新for循环语法和++ --运算符 }
+{ 测试扩充语法特性 }
 
 { 变量声明 }
 x := 0;
 y := 10;
-
-{ 测试新的for循环语法 }
-for (x := 1; x <= 5; x++) {
-    write x;
-}
-
-{ 测试--运算符 }
-for (y := 10; y > 5; y--) {
-    write y;
-}
-
-{ 测试++和--作为表达式 }
 z := 0;
-z++;
-write z;
-z--;
-write z;
+
+{ 测试Pascal风格for循环 - 增量 }
+for i := 1 to 5 do
+    write i;
+enddo;
+
+{ 测试Pascal风格for循环 - 减量 }
+for j := 10 downto 6 do
+    write j;
+enddo;
+
+{ 测试复合赋值运算符 }
+a := 10;
+write a;
+a += 5;
+write a;
+a -= 3;
+write a;
+
+{ 测试扩充的算术运算符 }
+b := 15;
+c := b % 4;
+write c;
+d := 2 ^ 3;
+write d;
+
+{ 测试++和--语句 }
+counter := 5;
+write counter;
+counter++;
+write counter;
+counter++;
+write counter;
+counter--;
+write counter;
+
+{ 测试扩充的比较运算符 }
+if a >= b then
+    write 1;
+else
+    write 0;
+end;
+
+if a <> b then
+    write 1;
+else
+    write 0;
+end;

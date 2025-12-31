@@ -1,13 +1,13 @@
 #include "scanner.h"
 #include <cctype>
+#include <stdexcept>
 
 Scanner::Scanner(const std::string &filename) : lineNum(1), endOfFile(false)
 {
     source.open(filename);
     if (!source.is_open())
     {
-        std::cerr << "Error: Cannot open source file " << filename << std::endl;
-        exit(1);
+        throw std::runtime_error("Cannot open source file: " + filename);
     }
 
     // 初始化保留字表
@@ -65,6 +65,7 @@ void Scanner::skipWhitespace()
             {
                 lineNum++;
             }
+            // 跳过\r字符，不增加行号
             getNextChar();
         }
         else if (currentChar == '{')

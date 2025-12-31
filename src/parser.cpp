@@ -28,7 +28,7 @@ Parser::Parser(const std::string &filename) : scanner(filename)
 void Parser::syntaxError(const std::string &message)
 {
     std::cerr << "Syntax error at line " << scanner.getLineNum() << ": " << message << std::endl;
-    exit(1);
+    throw std::runtime_error("Syntax error at line " + std::to_string(scanner.getLineNum()) + ": " + message);
 }
 
 // 匹配当前词法单元
@@ -75,6 +75,13 @@ std::shared_ptr<TreeNode> Parser::stmt_sequence()
     while (token.type == TokenType::SEMI)
     {
         match(TokenType::SEMI);
+        // 检查是否还有有效的语句
+        if (token.type == TokenType::ENDDO || token.type == TokenType::END ||
+            token.type == TokenType::UNTIL || token.type == TokenType::ELSE ||
+            token.type == TokenType::ENDFILE)
+        {
+            break; // 语句序列结束
+        }
         std::shared_ptr<TreeNode> nextStmt = statement();
         if (nextStmt != nullptr)
         {
@@ -170,15 +177,14 @@ std::shared_ptr<TreeNode> Parser::while_stmt()
     return stmtNode;
 }
 
-// for语句
+// for语句 (Pascal风格: for identifier := simple-exp to|downto simple-exp do stmt-sequence enddo)
 std::shared_ptr<TreeNode> Parser::for_stmt()
 {
     std::shared_ptr<TreeNode> stmtNode = newStmtNode(StmtKind::FOR_K);
 
     match(TokenType::FOR);
-    match(TokenType::LPAREN);
 
-    // 循环变量赋初值：identifier := simple-exp
+    // 循环变量
     if (token.type == TokenType::ID)
     {
         std::shared_ptr<TreeNode> idNode = newExpNode(ExpKind::ID_K);
@@ -188,55 +194,50 @@ std::shared_ptr<TreeNode> Parser::for_stmt()
     }
     else
     {
-        syntaxError("Expected identifier in for statement initialization");
+        syntaxError("Expected identifier after 'for'");
     }
 
+    // 赋值操作符
     match(TokenType::ASSIGN);
+
+    // 初始值表达式
     stmtNode->child[0]->sibling = simple_exp();
 
-    match(TokenType::SEMI);
-
-    // 条件：exp
-    stmtNode->child[1] = exp();
-
-    match(TokenType::SEMI);
-
-    // 循环变量自增或自减：identifier ++ | identifier --
-    if (token.type == TokenType::ID)
+    // to 或 downto
+    bool isIncrement = true;
+    if (token.type == TokenType::TO)
     {
-        std::shared_ptr<TreeNode> idNode = newExpNode(ExpKind::ID_K);
-        idNode->attr.name = token.lexeme;
-        stmtNode->child[1]->sibling = idNode;
-        match(TokenType::ID);
-
-        if (token.type == TokenType::INC)
-        {
-            std::shared_ptr<TreeNode> incNode = newExpNode(ExpKind::OP_K);
-            incNode->attr.op = OpKind::INC_OP;
-            stmtNode->child[1]->sibling->sibling = incNode;
-            match(TokenType::INC);
-        }
-        else if (token.type == TokenType::DEC)
-        {
-            std::shared_ptr<TreeNode> decNode = newExpNode(ExpKind::OP_K);
-            decNode->attr.op = OpKind::DEC_OP;
-            stmtNode->child[1]->sibling->sibling = decNode;
-            match(TokenType::DEC);
-        }
-        else
-        {
-            syntaxError("Expected ++ or -- in for statement increment");
-        }
+        isIncrement = true;
+        match(TokenType::TO);
+    }
+    else if (token.type == TokenType::DOWNTO)
+    {
+        isIncrement = false;
+        match(TokenType::DOWNTO);
     }
     else
     {
-        syntaxError("Expected identifier in for statement increment");
+        syntaxError("Expected 'to' or 'downto' in for statement");
     }
 
-    match(TokenType::RPAREN);
+    // 结束值表达式
+    stmtNode->child[1] = simple_exp();
 
-    // 循环体：stmt-sequence
+    match(TokenType::DO);
+
+    // 循环体
     stmtNode->child[2] = stmt_sequence();
+
+    match(TokenType::ENDDO);
+
+    // 为兼容codegen，创建增量操作节点
+    std::shared_ptr<TreeNode> incVarNode = newExpNode(ExpKind::ID_K);
+    incVarNode->attr.name = stmtNode->child[0]->attr.name; // 循环变量名
+    stmtNode->child[1]->sibling = incVarNode;
+
+    std::shared_ptr<TreeNode> incOpNode = newExpNode(ExpKind::OP_K);
+    incOpNode->attr.op = isIncrement ? OpKind::INC_OP : OpKind::DEC_OP;
+    stmtNode->child[1]->sibling->sibling = incOpNode;
 
     return stmtNode;
 }
@@ -283,6 +284,26 @@ std::shared_ptr<TreeNode> Parser::assign_stmt()
 
             match(TokenType::MINUSASSIGN);
             stmtNode->child[0] = exp();
+        }
+        else if (token.type == TokenType::INC)
+        {
+            // 自增语句 id++
+            stmtNode = newStmtNode(StmtKind::INC_K);
+
+            // 保存变量名
+            stmtNode->attr.name = idName;
+
+            match(TokenType::INC);
+        }
+        else if (token.type == TokenType::DEC)
+        {
+            // 自减语句 id--
+            stmtNode = newStmtNode(StmtKind::DEC_K);
+
+            // 保存变量名
+            stmtNode->attr.name = idName;
+
+            match(TokenType::DEC);
         }
         else
         {

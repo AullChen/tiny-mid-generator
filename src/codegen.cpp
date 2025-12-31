@@ -236,6 +236,12 @@ void CodeGenerator::genStmt(std::shared_ptr<TreeNode> tree)
         case StmtKind::MINUSASSIGN_K:
             genMinusAssignStmt(tree);
             break;
+        case StmtKind::INC_K:
+            genIncStmt(tree);
+            break;
+        case StmtKind::DEC_K:
+            genDecStmt(tree);
+            break;
         default:
             std::cerr << "Unknown statement kind" << std::endl;
             break;
@@ -352,6 +358,9 @@ void CodeGenerator::genForStmt(std::shared_ptr<TreeNode> tree)
     // 生成赋值四元式（初始化循环变量）
     quads.emplace_back(OpCode::ASSIGN, initResult, "", loopVar);
 
+    // 生成结束值表达式的代码
+    std::string endResult = genExp(tree->child[1]);
+
     // 创建标签
     std::string startLabel = newLabel();
     std::string endLabel = newLabel();
@@ -359,8 +368,20 @@ void CodeGenerator::genForStmt(std::shared_ptr<TreeNode> tree)
     // 生成开始标签
     quads.emplace_back(OpCode::LABEL, "", "", startLabel);
 
-    // 生成条件表达式的代码
-    std::string condResult = genExp(tree->child[1]);
+    // 生成条件检查：根据增量方向生成不同的条件
+    OpKind incOp = tree->child[1]->sibling->sibling->attr.op;
+    std::string condResult = newTemp();
+
+    if (incOp == OpKind::INC_OP)
+    {
+        // 增量循环：loopVar <= endResult
+        quads.emplace_back(OpCode::LTE, loopVar, endResult, condResult);
+    }
+    else if (incOp == OpKind::DEC_OP)
+    {
+        // 减量循环：loopVar >= endResult
+        quads.emplace_back(OpCode::GTE, loopVar, endResult, condResult);
+    }
 
     // 生成条件跳转的四元式（如果条件为假，则跳出循环）
     quads.emplace_back(OpCode::JZ, condResult, "", endLabel);
@@ -370,7 +391,6 @@ void CodeGenerator::genForStmt(std::shared_ptr<TreeNode> tree)
 
     // 生成增量操作
     std::string incVar = tree->child[1]->sibling->attr.name;
-    OpKind incOp = tree->child[1]->sibling->sibling->attr.op;
 
     if (incOp == OpKind::INC_OP)
     {
@@ -444,6 +464,42 @@ void CodeGenerator::genMinusAssignStmt(std::shared_ptr<TreeNode> tree)
 
     // 生成减法四元式
     quads.emplace_back(OpCode::SUB, varName, expResult, tempVar);
+
+    // 生成赋值四元式
+    quads.emplace_back(OpCode::ASSIGN, tempVar, "", varName);
+}
+
+// 为自增语句生成代码
+void CodeGenerator::genIncStmt(std::shared_ptr<TreeNode> tree)
+{
+    // 获取变量名
+    std::string varName = tree->attr.name;
+
+    // 生成临时变量存储1
+    std::string oneVar = newTemp();
+    quads.emplace_back(OpCode::ASSIGN, "1", "", oneVar);
+
+    // 生成加法四元式
+    std::string tempVar = newTemp();
+    quads.emplace_back(OpCode::ADD, varName, oneVar, tempVar);
+
+    // 生成赋值四元式
+    quads.emplace_back(OpCode::ASSIGN, tempVar, "", varName);
+}
+
+// 为自减语句生成代码
+void CodeGenerator::genDecStmt(std::shared_ptr<TreeNode> tree)
+{
+    // 获取变量名
+    std::string varName = tree->attr.name;
+
+    // 生成临时变量存储1
+    std::string oneVar = newTemp();
+    quads.emplace_back(OpCode::ASSIGN, "1", "", oneVar);
+
+    // 生成减法四元式
+    std::string tempVar = newTemp();
+    quads.emplace_back(OpCode::SUB, varName, oneVar, tempVar);
 
     // 生成赋值四元式
     quads.emplace_back(OpCode::ASSIGN, tempVar, "", varName);

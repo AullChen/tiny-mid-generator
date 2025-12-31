@@ -1,0 +1,7 @@
+x := 10;
+y := 5;
+if x > y then
+    write x
+else
+    write y
+end
